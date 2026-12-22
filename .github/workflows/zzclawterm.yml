@@ -1,0 +1,25 @@
+name: ZzClawTerm SSPI
+
+on:
+  push:
+    branches: [zzclawterm]
+  pull_request:
+    branches: [zzclawterm]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Test SSPI and WinSCard
+        run: cargo test --locked -p sspi -p winscard --lib --features scard,network_client
+      - name: Check WinSCard without default features
+        run: cargo check --locked -p winscard --no-default-features
+      - name: Check the external consumer
+        run: python3 .github/scripts/check-sspi-consumer.py
